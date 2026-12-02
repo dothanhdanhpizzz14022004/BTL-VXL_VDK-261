@@ -21,6 +21,7 @@
 #include "main.h"
 
 /* Private includes ----------------------------------------------------------*/
+#include "scheduler.h"
 /* USER CODE BEGIN Includes */
 
 /* USER CODE END Includes */
@@ -93,6 +94,8 @@ int main(void)
   MX_TIM2_Init();
   MX_I2C1_Init();
 
+  SCH_Init();
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -102,9 +105,17 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+	  SCH_Dispatch_Tasks();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  if (htim->Instance == TIM2) {
+    SCH_Update();
+  }
 }
 
 /**
